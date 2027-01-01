@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-check:
+    name: Build & Privacy Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Verify no private or secret files are tracked
+        run: |
+          if git ls-files | grep -iE "(^|/)(\.env(\..+)?|local\.properties|google-services\.json|.*\.jks|.*\.keystore|.*\.pem|.*\.key)$" | grep -vE "\.env\.example$"; then
+            echo "::error::Sensitive file detected in git index!"
+            exit 1
+          fi
+          echo "Privacy check passed."
+      - run: npm ci
+      - run: npm run build

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security Policy & Reporting
+    url: https://github.com/priyanshusingh9247/Portfolio-1/blob/main/SECURITY.md
+    about: Please read SECURITY.md before reporting security vulnerabilities.
